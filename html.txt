@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BriefReady — Project Brief Review</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --border: #dfe4ee;
+      --text: #1b2434;
+      --muted: #5f6c85;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --confirmed-bg: #ecfdf3;
+      --confirmed-fg: #067647;
+      --confirmed-bd: #abefc6;
+      --unclear-bg: #fffaeb;
+      --unclear-fg: #b54708;
+      --unclear-bd: #fedf89;
+      --missing-bg: #fef3f2;
+      --missing-fg: #b42318;
+      --missing-bd: #fecdca;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(16, 24, 40, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .sample-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { background: #f0f3f9; }
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    button.pill {
+      border-radius: 999px;
+      font-weight: 500;
+      padding: 6px 12px;
+    }
+
+    main {
+      max-width: 1320px;
+      margin: 24px auto;
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font: inherit;
+      font-size: 0.92rem;
+      resize: vertical;
+      color: var(--text);
+    }
+    textarea:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--primary);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .original-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+    }
+    mark.vague {
+      background: var(--unclear-bg);
+      color: var(--unclear-fg);
+      border: 1px solid var(--unclear-bd);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .tab.active {
+      background: #eff6ff;
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .badge.confirmed { background: var(--confirmed-bg); color: var(--confirmed-fg); border-color: var(--confirmed-bd); }
+    .badge.unclear   { background: var(--unclear-bg); color: var(--unclear-fg); border-color: var(--unclear-bd); }
+    .badge.missing   { background: var(--missing-bg); color: var(--missing-fg); border-color: var(--missing-bd); }
+
+    .finding-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .finding-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .quote {
+      font-size: 0.84rem;
+      color: var(--muted);
+      border-left: 3px solid var(--border);
+      padding-left: 8px;
+      margin: 6px 0 4px;
+    }
+    .note { font-size: 0.85rem; margin: 4px 0 0; }
+
+    .summary-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f2f6;
+      font-size: 0.9rem;
+    }
+    .checklist-item:last-child { border-bottom: none; }
+
+    .question-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .hidden { display: none; }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1b2434;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>BriefReady</h1>
+    <p>Turn pasted client requests into clear, editable briefs—without inventing assumptions.</p>
+  </div>
+  <div class="sample-bar">
+    <button class="pill" data-sample="vague">Vague Website</button>
+    <button class="pill" data-sample="detailed">Detailed Landing Page</button>
+    <button class="pill" data-sample="app">Mobile App MVP</button>
+    <button class="pill" id="clearBtn">Clear</button>
+  </div>
+</header>
+
+<main>
+  <!-- Left Column: Input + Original Request -->
+  <section class="card">
+    <h2>1. Paste Project Request</h2>
+    <textarea id="requestInput" placeholder="Paste an email or chat message from a client (e.g., 'Build a modern website quickly')..."></textarea>
+    <div class="actions">
+      <button class="primary" id="analyzeBtn">Review Request</button>
+    </div>
+
+    <div id="originalWrap" class="hidden">
+      <h2 style="margin-top:18px;">Original Wording <span class="badge unclear">Vague Terms Highlighted</span></h2>
+      <div id="originalDisplay" class="original-box"></div>
+    </div>
+  </section>
+
+  <!-- Right Column: Output Workspace -->
+  <section class="card">
+    <div class="tabs">
+      <button class="tab active" data-tab="findings">Findings</button>
+      <button class="tab" data-tab="brief">Editable Brief &amp; Checklist</button>
+      <button class="tab" data-tab="questions">Client Questions</button>
+    </div>
+
+    <div id="summaryStrip" class="summary-strip"></div>
+
+    <!-- Findings Tab -->
+    <div id="tab-findings">
+      <div id="findingsList"><p style="color:var(--muted);font-size:0.9rem;">Paste a request or pick a sample above, then click <strong>Review Request</strong>.</p></div>
+    </div>
+
+    <!-- Brief Tab -->
+    <div id="tab-brief" class="hidden">
+      <h2>
+        Editable Draft Brief
+        <button id="copyBriefBtn">Copy Brief</button>
+      </h2>
+      <textarea id="briefEditor" style="min-height:240px;"></textarea>
+      <h2 style="margin-top:18px;">
+        Deliverables Checklist
+        <button id="copyChecklistBtn">Copy Checklist</button>
+      </h2>
+      <div id="checklistBox"></div>
+    </div>
+
+    <!-- Questions Tab -->
+    <div id="tab-questions" class="hidden">
+      <h2>
+        Prioritized Client Questions
+        <button id="copyQuestionsBtn">Copy Questions</button>
+      </h2>
+      <div id="questionsList"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast">Copied to clipboard!</div>
+
+<script>
+  const SAMPLES = {
+    vague: "Build a modern website quickly for our business. It should look simple and clean and work well on phones.",
+    detailed: "We need a 3-page landing site (Home, Pricing, Contact) with a lead capture form and dark mode toggle. I will provide the final copy and logo by Friday. Launch deadline is 15 January 2027. Keep it fast and easy to maintain.",
+    app: "Can you build an MVP mobile app for booking salon appointments ASAP? Users should log in, pick a slot, and get reminders. Budget is limited so keep it simple."
+  };
+
+  const VAGUE_TERMS = [
+    "modern", "simple", "clean", "quickly", "fast", "asap", "soon",
+    "easy to maintain", "user-friendly", "intuitive", "professional",
+    "nice", "limited", "soon as possible", "work well"
+  ];
+
+  const requestInput = document.getElementById("requestInput");
+  const analyzeBtn = document.getElementById("analyzeBtn");
+  const originalWrap = document.getElementById("originalWrap");
+  const originalDisplay = document.getElementById("originalDisplay");
+  const findingsList = document.getElementById("findingsList");
+  const summaryStrip = document.getElementById("summaryStrip");
+  const briefEditor = document.getElementById("briefEditor");
+  const checklistBox = document.getElementById("checklistBox");
+  const questionsList = document.getElementById("questionsList");
+  const toast = document.getElementById("toast");
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 1800);
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function highlightVagueTerms(text) {
+    let safe = escapeHtml(text);
+    const sorted = [...VAGUE_TERMS].sort((a, b) => b.length - a.length);
+    const pattern = new RegExp(`\\b(${sorted.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`, "gi");
+    return safe.replace(pattern, '<mark class="vague">$1</mark>');
+  }
+
+  function getSentenceWith(text, matchRegex) {
+    const sentences = text.split(/(?<=[.!?])\s+|\n+/);
+    const found = sentences.find(s => matchRegex.test(s));
+    return found ? found.trim() : text.trim();
+  }
+
+  function analyzeRequest(text) {
+    const findings = [];
+    const checklist = [];
+    const questions = [];
+
+    // 1. Confirmed extractions
+    const pageMatch = text.match(/(\d+[-\s]?page[s]?|\(([^)]+)\))/i);
+    if (pageMatch) {
+      const quote = getSentenceWith(text, /(\d+[-\s]?page|home|pricing|contact)/i);
+      findings.push({
+        type: "confirmed",
+        label: "Page Scope",
+        quote,
+        note: "Explicit page count or page names detected."
+      });
+      checklist.push(`Build specified pages: ${pageMatch[0]}`);
+    }
+
+    const featureKeywords = ["form", "dark mode", "log in", "login", "booking", "appointments", "reminders", "search", "payment", "cart", "dashboard"];
+    const matchedFeatures = featureKeywords.filter(k => new RegExp(`\\b${k}\\b`, "i").test(text));
+    if (matchedFeatures.length) {
+      const quote = getSentenceWith(text, new RegExp(`\\b(${matchedFeatures.join("|")})\\b`, "i"));
+      findings.push({
+        type: "confirmed",
+        label: "Explicit Features",
+        quote,
+        note: `Identified features: ${matchedFeatures.join(", ")}.`
+      });
+      matchedFeatures.forEach(f => checklist.push(`Implement feature: ${f}`));
+    }
+
+    const mobileMatch = text.match(/\b(mobile app|phones|responsive|ios|android)\b/i);
+    if (mobileMatch) {
+      findings.push({
+        type: "confirmed",
+        label: "Platform / Device Requirement",
+        quote: getSentenceWith(text, /\b(mobile app|phones|responsive|ios|android)\b/i),
+        note: `Device/platform mentioned: "${mobileMatch[0]}".`
+      });
+      checklist.push(`Support mentioned platform/device (${mobileMatch[0]})`);
+    }
+
+    const dateMatch = text.match(/\b(by\s+[A-Z][a-z]+|\d{1,2}\s+[A-Z][a-z]+\s+\d{4}|deadline\s+is\s+[^.]+)/i);
+    if (dateMatch) {
+      findings.push({
+        type: "confirmed",
+        label: "Deadline / Milestone",
+        quote: getSentenceWith(text, /\b(by\s+[A-Z][a-z]+|\d{1,2}\s+[A-Z][a-z]+\s+\d{4}|deadline)/i),
+        note: "Explicit date or milestone found."
+      });
+      checklist.push(`Track milestone/deadline: ${dateMatch[0]}`);
+    }
+
+    const ownerMatch = text.match(/\b(I will provide|client will provide|we will send|copy and logo)\b/i);
+    if (ownerMatch) {
+      findings.push({
+        type: "confirmed",
+        label: "Content Responsibility",
+        quote: getSentenceWith(text, /\b(I will provide|client will provide|we will send|copy and logo)\b/i),
+        note: "Client stated responsibility for providing assets/copy."
+      });
+    }
+
+    // 2. Unclear vague terms
+    const foundVague = VAGUE_TERMS.filter(term => new RegExp(`\\b${term}\\b`, "i").test(text));
+    if (foundVague.length) {
+      foundVague.forEach(term => {
+        findings.push({
+          type: "unclear",
+          label: `Vague Term: "${term}"`,
+          quote: getSentenceWith(text, new RegExp(`\\b${term}\\b`, "i")),
+          note: `Subjective or unmeasurable phrasing ("${term}") needs a concrete target before work starts.`
+        });
+      });
+      questions.push({
+        priority: "High",
+        q: `You mentioned ${foundVague.map(t => `"${t}"`).join(", ")}. Can you share specific examples, metrics, or target dates so both sides define these the same way?`
+      });
+    }
+
+    // 3. Missing key decisions
+    const checks = [
+      {
+        key: "Pages / Core Scope",
+        present: Boolean(pageMatch),
+        q: "How many pages or core screens are needed, and what should each one accomplish?"
+      },
+      {
+        key: "Core Features",
+        present: matchedFeatures.length > 0,
+        q: "Which specific features or user actions are required for version 1 (e.g., forms, login, booking, payments)?"
+      },
+      {
+        key: "Content & Assets Ownership",
+        present: Boolean(ownerMatch),
+        q: "Who will provide the text copy, images, logos, and brand assets—and when will they be ready?"
+      },
+      {
+        key: "Exact Deadline",
+        present: Boolean(dateMatch),
+        q: "What is the exact target launch date or milestone schedule?"
+      },
+      {
+        key: "Definition of Done",
+        present: /\b(done when|acceptance|approval|sign-off|launch checklist)\b/i.test(text),
+        q: "What defines completion and sign-off for this project (e.g., testing devices, review rounds, deployment)?"
+      }
+    ];
+
+    checks.forEach(c => {
+      if (!c.present) {
+        findings.push({
+          type: "missing",
+          label: `Missing: ${c.key}`,
+          quote: "",
+          note: "Not stated in the original request. Marked as To be confirmed."
+        });
+        questions.push({ priority: c.key.includes("Deadline") || c.key.includes("Scope") ? "High" : "Medium", q: c.q });
+      }
+    });
+
+    // Build editable brief strictly from confirmed items
+    const confirmedList = findings.filter(f => f.type === "confirmed").map(f => `- ${f.label}: "${f.quote}"`).join("\n") || "- To be confirmed";
+    const unclearList = findings.filter(f => f.type === "unclear").map(f => `- ${f.label} (from: "${f.quote}")`).join("\n") || "- None flagged";
+    const missingList = findings.filter(f => f.type === "missing").map(f => `- ${f.label.replace("Missing: ", "")}: To be confirmed`).join("\n") || "- None missing";
+
+    const briefText = [
+      "PROJECT BRIEF (DRAFT)",
+      "=====================",
+      "",
+      "1. Confirmed Requirements",
+      confirmedList,
+      "",
+      "2. Unclear Wording (Needs Clarification)",
+      unclearList,
+      "",
+      "3. Missing Decisions",
+      missingList,
+      "",
+      "4. Original Request (Quoted)",
+      `"${text.trim()}"`
+    ].join("\n");
+
+    if (!checklist.length) {
+      checklist.push("Scope & page list: To be confirmed");
+      checklist.push("Core feature list: To be confirmed");
+    }
+    checklist.push("Client sign-off on final brief before development starts");
+
+    return { findings, briefText, checklist, questions };
+  }
+
+  function render() {
+    const text = requestInput.value.trim();
+    if (!text) {
+      showToast("Please paste a project request first.");
+      return;
+    }
+
+    originalWrap.classList.remove("hidden");
+    originalDisplay.innerHTML = highlightVagueTerms(text);
+
+    const { findings, briefText, checklist, questions } = analyzeRequest(text);
+
+    const counts = {
+      confirmed: findings.filter(f => f.type === "confirmed").length,
+      unclear: findings.filter(f => f.type === "unclear").length,
+      missing: findings.filter(f => f.type === "missing").length
+    };
+
+    summaryStrip.innerHTML = `
+      <span class="badge confirmed">${counts.confirmed} Confirmed</span>
+      <span class="badge unclear">${counts.unclear} Unclear</span>
+      <span class="badge missing">${counts.missing} Missing</span>
+    `;
+
+    findingsList.innerHTML = findings.map(f => `
+      <div class="finding-item">
+        <div class="finding-head">
+          <span>${escapeHtml(f.label)}</span>
+          <span class="badge ${f.type}">${f.type}</span>
+        </div>
+        ${f.quote ? `<div class="quote">"${escapeHtml(f.quote)}"</div>` : ""}
+        <p class="note">${escapeHtml(f.note)}</p>
+      </div>
+    `).join("");
+
+    briefEditor.value = briefText;
+
+    checklistBox.innerHTML = checklist.map((item, i) => `
+      <label class="checklist-item">
+        <input type="checkbox" data-check="${i}" />
+        <span>${escapeHtml(item)}</span>
+      </label>
+    `).join("");
+
+    questionsList.innerHTML = questions.map((item, i) => `
+      <div class="question-item">
+        <span class="badge ${item.priority === "High" ? "missing" : "unclear"}">${item.priority}</span>
+        <div style="margin-top:6px;">${i + 1}. ${escapeHtml(item.q)}</div>
+      </div>
+    `).join("");
+  }
+
+  // Event listeners
+  analyzeBtn.addEventListener("click", render);
+
+  document.querySelectorAll("[data-sample]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      requestInput.value = SAMPLES[btn.dataset.sample];
+      render();
+    });
+  });
+
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    requestInput.value = "";
+    originalWrap.classList.add("hidden");
+    summaryStrip.innerHTML = "";
+    findingsList.innerHTML = '<p style="color:var(--muted);font-size:0.9rem;">Paste a request or pick a sample above, then click <strong>Review Request</strong>.</p>';
+    briefEditor.value = "";
+    checklistBox.innerHTML = "";
+    questionsList.innerHTML = "";
+  });
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      ["findings", "brief", "questions"].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle("hidden", tab.dataset.tab !== id);
+      });
+    });
+  });
+
+  document.getElementById("copyBriefBtn").addEventListener("click", () => {
+    navigator.clipboard.writeText(briefEditor.value);
+    showToast("Draft brief copied!");
+  });
+
+  document.getElementById("copyChecklistBtn").addEventListener("click", () => {
+    const items = [...checklistBox.querySelectorAll("label span")].map(s => `- [ ] ${s.textContent}`).join("\n");
+    navigator.clipboard.writeText(items);
+    showToast("Checklist copied!");
+  });
+
+  document.getElementById("copyQuestionsBtn").addEventListener("click", () => {
+    const qs = [...questionsList.querySelectorAll(".question-item div")].map(d => d.textContent.trim()).join("\n");
+    navigator.clipboard.writeText(qs);
+    showToast("Client questions copied!");
+  });
+</script>
+</body>
+</html>
